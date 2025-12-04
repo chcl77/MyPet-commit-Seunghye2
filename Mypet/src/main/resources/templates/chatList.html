@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오픈채팅 - MyPet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/chatList.css">
+    <th:block th:replace = "fragment/header :: headerStyle"></th:block>
+</head>
+<body>
+<th:block th:replace = "fragment/header :: header"></th:block>
+
+<section class="hero-banner">
+    <div class="hero-content">
+        <div class="hero-text">
+            <h1 class="hero-title">Find Your Next<br>Walking Buddy</h1>
+            <p class="hero-subtitle">주변에서 함께 산책 친구를 만들어보세요!</p>
+            <div class="hero-buttons">
+                <button class="hero-btn-primary" onclick="location.href='/addchat'">+ 채팅방 개설</button>
+                <!-- <button class="hero-btn-secondary">Join</button> -->
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://img.freepik.com/premium-vector/people-walk-springtime-park-flat-color-illustration_151150-5198.jpg" alt="귀여운 고양이">
+        </div>
+    </div>
+</section>
+
+<div class="container">
+
+    <div class="section-title">
+        <i class="fas fa-comments"></i>
+        전체 오픈채팅방
+    </div>
+
+    <!-- 카테고리 필터 -->
+    <div class="category-filter">
+        <div class="category-chip active">전체</div>
+        <div class="category-chip">🐶 강아지</div>
+        <div class="category-chip">🐱 고양이</div>
+        <div class="category-chip">🐹 소동물</div>
+
+        <button class="add-chatroom-btn" onclick="location.href='/addchat'">
+            <i class="fas fa-plus"></i> 채팅방 추가
+        </button>
+    </div>
+
+
+    <!-- 채팅방 리스트 -->
+    <div class="chatroom-list">
+        <!-- 채팅방 1 -->
+        <div class="chatroom-item" onclick="getChatroom(this)" th:each="chat : ${chatList}" th:attr="data-roomId = ${chat.roomId}">
+            <!-- <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=300&h=300&fit=crop" class="chatroom-thumbnail" alt="강아지"> -->
+            <div class="chatroom-info">
+                <div class="chatroom-title" th:text="${chat.title}">
+                    서울 강남 반려견 산책 모임
+                    <!-- <span class="chatroom-badge">인기</span> -->
+                </div>
+                <div class="chatroom-description" th:text="${chat.content}">
+                    매주 주말 강남 일대에서 반려견과 함께 산책하는 모임입니다. 소형견부터 대형견까지 환영해요!
+                </div>
+                <div class="chatroom-meta">
+                        <span class="chatroom-members popular">
+                            <i class="fas fa-user"></i>
+                            <span th:text="${chat.user}">1,234명</span>
+
+                        </span>
+                    <span>
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${chat.createdAtFormat}">2025-11-17 13:15</span>
+                        </span>
+                    <!-- <div class="chatroom-active">
+                        <span class="active-dot"></span>
+                        <span>활발</span>
+                    </div> -->
+                </div>
+                <div class="chatroom-tags">
+                    <span class="tag">#강아지</span>
+                    <span class="tag">#산책</span>
+                    <span class="tag">#강남</span>
+                    <div class="chatroom-active">
+                        <span class="active-dot"></span>
+                        <span>활발</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+
+    </div>
+</div>
+
+<button class="fab" onclick="alert('새 채팅방 만들기 기능은 개발 중입니다!')">
+    <i class="fas fa-plus"></i>
+</button>
+
+<script>
+    // 카테고리 필터 기능
+    document.querySelectorAll('.category-chip').forEach(chip => {
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+
+            const category = this.textContent.trim();
+            console.log('선택된 카테고리:', category);
+            // 여기에 필터링 로직 추가 가능
+        });
+    });
+    const getChatroom = async(btn) => {
+        const chatroom = btn.closest('.chatroom-item')
+        const roomid = chatroom.getAttribute("data-roomId")
+
+        const response = await fetch("/addChatUserCount", {
+            method : "POST",
+            headers : {
+                'Content-Type' : 'application/json'
+            },
+            body: JSON.stringify({"roomId": roomid})
+        })
+        if(response.ok){
+            const res = await response.json()
+            location.href = `/openchat/${roomid}`
+        }
+        else{
+            console.log("Failed to connecting the server")
+        }
+
+
+    }
+
+
+    document.getElementById("header-openchat").classList.add("active")
+
+
+    // 헤더 네비게이션
+    document.querySelectorAll('.header-nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.header-nav-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
+</body>
+</html>
